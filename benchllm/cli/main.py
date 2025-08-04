@@ -1,3 +1,12 @@
+"""benchllm CLI tool for running, evaluating, and managing LLM tests.
+
+This CLI provides commands to:
+- Run the test suites and evaluate LLM responses
+- Evaluate prediction results
+- Add new tests to a suite
+- List all tests in a suite
+"""
+
 from pathlib import Path
 from typing import Annotated, Optional
 from uuid import uuid4
@@ -30,6 +39,19 @@ def run(
     evaluator: Annotated[str, typer.Option(help="Evaluator to use to run the evaluation.")] = "semantic",
     cache: Annotated[str, typer.Option(help="Type of cache to use.")] = "file",
 ) -> None:
+    """Runs tests and optionally evaluates with specified model and evaluator.
+
+    Parameters:
+                output_dir - directory to save evaluation reports
+                file_or_dir - python files or directories with @benchllm.test functions
+                model - identifier for tests and evaluation
+                eval - bool to run evaluation after tests
+                workers - number workers to use
+                retry_count - number times to rerun tests
+                evaluator - evaluation strategy to use
+                cache - cache backend to use
+    Returns: None
+    """
     if not file_or_dir:
         file_or_dir = [Path.cwd()]
 
@@ -65,6 +87,17 @@ def eval(
     evaluator: Annotated[str, typer.Option(help="Evaluator to use to run the evaluation.")] = "semantic",
     cache: Annotated[str, typer.Option(help="Type of cache to use.")] = "file",
 ) -> None:
+    """Evaluates prediction files with specified model and evaluator.
+
+    Parameters:
+                file_or_dir - list of paths to files or dirs with prediction results
+                output_dir - directory to save report to
+                model - model identifier for evaluation
+                workers - number workers to use
+                evaluator - evaluation strategy to use
+                cache - cache backend to use
+    Returns: None
+    """
     success = evaluate_predictions(
         file_or_dir=file_or_dir,
         model=model,
@@ -93,15 +126,32 @@ def add(
     ],
     overwrite: Annotated[bool, typer.Option(help="Overwrite existing test case.")] = False,
 ) -> None:
+    """Adds a new test to test suite.
+
+    Parameters:
+                suite_path - path to test suite
+                input - prompt to test LLM
+                expected - 1 or more expected outputs
+                name - name of the test; if not specified generated with UUID
+                overwrite - bool to overwrite existing test cases
+    Returns: None
+    """
     add_test(input=input, expected=expected, name=name, overwrite=overwrite, suite_path=suite_path)
 
 
 @app.command(help="List all tests.")
 def tests(suite_path: Annotated[Path, typer.Argument(help="Test suite directory.")]) -> None:
+    """Lists all tests in given test suite.
+
+    Parameters:
+                suite_path - path to test suite
+    Returns: None
+    """
     list_tests(suite_path=suite_path)
 
 
 def main() -> None:
+    """Main entry-point for the CLI."""
     app()
 
 
